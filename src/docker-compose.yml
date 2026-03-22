@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+
+  db:
+    networks:
+      - wallet-network
+    restart: always  
+    image: postgres:15
+    container_name: wallet-db
+    restart: always
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: wallet
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    networks:
+      - wallet-network
+    build: .
+    container_name: wallet-app
+    depends_on:
+      - db
+    ports:
+      - "${SERVER_PORT}:8080"
+    env_file:
+      - .env
+    environment:
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DDL_AUTO: ${DDL_AUTO}
